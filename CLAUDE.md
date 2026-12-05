@@ -13,6 +13,9 @@
 - `img/` — 사진. `img/h*.jpg` 는 시안 B 첫 화면 조명 사진(꺼짐 `hNNN`, 켜짐 `hNNNn`, `-m` 은 1280px)
 - `apps-script/Code.gs` — 서버 코드 사본(비밀값 없음). 실제 서버는 초이님 구글 계정의 Apps Script.
 - `CNAME`, `robots.txt`, `.nojekyll` — 건드리지 않는다.
+- `works/<현장>/`, `works/`, `faq/` — 검색·AI용 정적 페이지(시공 사례별 고유 주소, 자주 묻는 질문). 직접 고치지 않는다.
+  현장(`index.html`의 `P`)이나 `data/faq.json`을 바꾸면 `python3 scripts/build-seo.py`를 돌려
+  이 페이지들과 `sitemap.xml`(lastmod는 `scripts/lastmod.json` 지문이 바뀔 때만)·`llms.txt`의 사례·FAQ 부분을 다시 만든다.
 
 ## 고친 뒤
 1. 문법 검사: 모든 `<script>` 를 `new Function()` 으로 확인한다.

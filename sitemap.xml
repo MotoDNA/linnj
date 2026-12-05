@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://linnj.kr/</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://linnj.kr/llms.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://linnj.kr/</loc><lastmod>2026-12-05</lastmod><priority>1.0</priority></url>
+  <url><loc>https://linnj.kr/llms.txt</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://linnj.kr/works/zenith-69/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/gangseon-58/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/cheongwon-85/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/wicity-49/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/unjeong-40/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/munchon-31/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/works/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://linnj.kr/faq/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
 </urlset>
