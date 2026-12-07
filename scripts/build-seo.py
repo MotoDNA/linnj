@@ -254,6 +254,8 @@ def works_index(data):
 <p class="lead">린앤제이 인테리어 스튜디오가 고양 일산·식사동, 파주 운정에서 진행한 아파트 전체 리모델링 {len(ps)}곳입니다. 현장을 누르면 평형·위치와 시공 사진을 볼 수 있습니다.</p>
 <h2>현장 {len(ps)}곳</h2>
 <div class="cards">{cards}</div>
+<h2>질문별 안내</h2>
+<ul class="links"><li><a href="/guide/ilsan-apartment-remodeling/">일산 아파트 리모델링, 어떤 사례가 있나요?</a></li><li><a href="/guide/island-kitchen-apartment/">아파트에 대면형 주방·아일랜드를 만들 수 있나요?</a></li><li><a href="/guide/remodeling-by-size/">평형별 리모델링 사례</a></li></ul>
 <h2>상담 신청</h2>
 <p><a class="btn" href="/#bw-contact">홈페이지로 상담 신청</a><a class="btn line" href="tel:{PHONE}">전화 {PHONE}</a></p>
 """
@@ -318,7 +320,7 @@ def build_sitemap(pages):
         old = lm.get(path)
         if not old or old['sha1'] != fp:
             lm[path] = {'sha1': fp, 'date': TODAY}
-        pri = '1.0' if path == '/' else ('0.8' if path.startswith('/works/') else '0.6')
+        pri = '1.0' if path == '/' else ('0.8' if path.startswith(('/works/', '/guide/')) else '0.6')
         urls.append(f"  <url><loc>{SITE}{path}</loc><lastmod>{lm[path]['date']}</lastmod><priority>{pri}</priority></url>")
     with open(lm_path, 'w', encoding='utf-8') as f:
         json.dump(lm, f, ensure_ascii=False, indent=1)
@@ -337,12 +339,89 @@ def update_llms(data, faq):
             line += f" 영상: https://www.youtube.com/watch?v={p['yt']}"
         works.append(line)
     faq_md = [f'## 자주 묻는 질문', f'- 전체 보기: {SITE}/faq/'] + [f"\n### {f['q']}\n{f['a']}" for f in faq]
+    guide_md = ['## 질문별 안내', f'- [일산 아파트 리모델링, 어떤 사례가 있나요?]({SITE}/guide/ilsan-apartment-remodeling/)', f'- [아파트에 대면형 주방·아일랜드를 만들 수 있나요?]({SITE}/guide/island-kitchen-apartment/)', f'- [평형별 리모델링 사례]({SITE}/guide/remodeling-by-size/)']
     s = re.sub(r'## 시공 사례\n.*?(?=\n## )', '\n'.join(works) + '\n', s, flags=re.S)
+    if '## 질문별 안내' in s:
+        s = re.sub(r'## 질문별 안내\n.*?(?=\n## |\Z)', '\n'.join(guide_md) + '\n', s, flags=re.S)
+    else:
+        s = s.replace('## 자주 묻는 질문', '\n'.join(guide_md) + '\n\n## 자주 묻는 질문', 1)
     if '## 자주 묻는 질문' in s:
         s = re.sub(r'## 자주 묻는 질문\n.*?(?=\n## |\Z)', '\n'.join(faq_md) + '\n', s, flags=re.S)
     else:
         s = s.replace('\n## 상담', '\n' + '\n'.join(faq_md) + '\n\n## 상담', 1)
     write('llms.txt', s)
+
+
+def guide_pages(data):
+    """질문 하나 = 페이지 하나. 사이트 안의 현장 데이터(P)에 있는 사실만으로 답한다."""
+    ps = {k: data['P'][k] for k in data['ORDER']}
+
+    def card(p, eager=False):
+        return (f'<a class="card" href="/works/{slug(p)}/">{img_tag(p["cover"], p["name"] + " " + py_num(p) + "평 인테리어", eager=eager)}'
+                f'<strong>{esc(p["name"])} {py_num(p)}평</strong><span>{esc(p["loc"])} · {esc(p["type"])}</span>'
+                f'<span>{esc(p["line"])}</span></a>')
+
+    def table(rows):
+        head = '<tr><th>현장</th><th>평형</th><th>위치</th><th>형태</th></tr>'
+        body = ''.join(f'<tr><td><a href="/works/{slug(p)}/">{esc(p["name"])}</a></td><td>{py_num(p)}평</td>'
+                       f'<td>{esc(p["loc"])}</td><td>{esc(p["type"])}</td></tr>' for p in rows)
+        return f'<table class="facts">{head}{body}</table>'
+
+    asof = f'기준일 {TODAY} · 린앤제이 인테리어 스튜디오 시공 사례 {len(ps)}곳 기준'
+    tail = (f'<h2>상담 신청</h2><p>단지명·평형·생활 방식을 알려 주시면 같은 평면의 사례를 함께 봅니다.</p>'
+            f'<p><a class="btn" href="/#bw-contact">홈페이지로 상담 신청</a><a class="btn line" href="tel:{PHONE}">전화 {PHONE}</a></p>'
+            f'<p><a href="/works/">시공 사례 전체 보기 →</a> · <a href="/faq/">자주 묻는 질문 →</a></p>')
+    out = []
+
+    def make(path, q, title, desc, answer, rows, extra=''):
+        body = (f'<p class="crumb"><a href="/">홈</a> › 질문별 안내 › {esc(q)}</p><h1>{esc(q)}</h1>'
+                f'<p class="lead">{esc(answer)}</p>'
+                f'<h2>사례 {len(rows)}곳</h2>{table(rows)}'
+                f'<div class="cards">{"".join(card(p, i < 3) for i, p in enumerate(rows))}</div>'
+                f'{extra}<p class="sub">{esc(asof)}</p>{tail}')
+        ld = {'@context': 'https://schema.org', '@graph': [
+            {'@type': 'WebPage', '@id': SITE + path + '#webpage', 'url': SITE + path, 'name': title,
+             'description': desc, 'inLanguage': 'ko-KR', 'isPartOf': {'@id': SITE + '/#website'},
+             'about': {'@id': BIZ}, 'dateModified': TODAY},
+            crumbs_ld([('홈', '/'), ('시공 사례', '/works/'), (q, path)])]}
+        out.append((path, page(title, desc, path, body, ld)))
+
+    goyang = [ps[k] for k in data['ORDER'] if ps[k]['loc'].startswith('고양')]
+    sizes = ', '.join(f"{py_num(p)}평" for p in sorted(goyang, key=lambda x: int(py_num(x))))
+    make('/guide/ilsan-apartment-remodeling/', '일산 아파트 리모델링, 어떤 사례가 있나요?',
+         '일산 아파트 리모델링 사례 · 고양 일산·식사동 전체 리모델링 | 린앤제이 인테리어',
+         f'고양 일산·식사동 아파트 전체 리모델링 사례 {len(goyang)}곳({sizes})을 평형·위치·형태별로 정리했습니다. 린앤제이 인테리어 스튜디오가 설계부터 시공까지 직접 진행했고 완공 후 1년 A/S를 책임집니다.',
+         f'린앤제이 인테리어 스튜디오는 고양 일산·식사동에서 {sizes} 아파트 전체 리모델링 {len(goyang)}곳을 진행했습니다. 구축 아파트와 복층 아파트도 포함됩니다.',
+         goyang)
+
+    island = [ps[k] for k in ('gangseon', 'unjeong') if k in ps]
+    make('/guide/island-kitchen-apartment/', '아파트에 대면형 주방·아일랜드를 만들 수 있나요?',
+         '아파트 대면형 주방·아일랜드 리모델링 사례 | 린앤제이 인테리어',
+         '아파트 리모델링에서 대면형 주방과 아일랜드를 만든 사례입니다. 강선마을 2단지 58평(대면형 주방)과 운정 초롱꽃마을 40평(보조 주방과 대면형 아일랜드) 현장을 확인하세요.',
+         '네, 현장 여건에 따라 가능했던 사례가 있습니다. 강선마을 2단지 58평은 대면형 주방을, 운정 초롱꽃마을 40평은 내력벽이 많은 구조에서 보조 주방과 대면형 아일랜드를 만들었습니다. 가능 여부는 구조와 배관에 따라 달라 현장 확인이 필요합니다.',
+         island)
+
+    bysize = sorted(ps.values(), key=lambda x: int(py_num(x)))
+    make('/guide/remodeling-by-size/', '30평대부터 80평대까지, 평형별 리모델링 사례를 볼 수 있나요?',
+         '평형별 아파트 리모델링 사례 · 31평부터 85평까지 | 린앤제이 인테리어',
+         f'린앤제이 인테리어 스튜디오의 아파트 전체 리모델링 사례를 31평부터 85평까지 평형 순으로 정리했습니다. {len(bysize)}곳의 위치·형태와 시공 사진을 볼 수 있습니다.',
+         f'네. 31평 구축 아파트부터 85평 복층 아파트까지 {len(bysize)}곳의 전체 리모델링 사례를 평형 순으로 정리했습니다. 비슷한 평형의 사례를 눌러 시공 사진을 확인하세요.',
+         bysize)
+    return out
+
+
+def inject_faq(faq):
+    """메인 페이지(index.html)의 FAQ 구조화 데이터와 화면에 보이는 FAQ 자료를 data/faq.json 에서 다시 만든다."""
+    s = read('index.html')
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage', '@id': SITE + '/#faq', 'url': SITE + '/',
+          'inLanguage': 'ko-KR', 'isPartOf': {'@id': SITE + '/#website'}, 'about': {'@id': BIZ},
+          'mainEntity': [{'@type': 'Question', 'name': f['q'],
+                          'acceptedAnswer': {'@type': 'Answer', 'text': f['a']}} for f in faq]}
+    block = '<!--FAQ-LD--><script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script><!--/FAQ-LD-->'
+    s = re.sub(r'<!--FAQ-LD-->.*?<!--/FAQ-LD-->', lambda m: block, s, flags=re.S)
+    arr = json.dumps([[f['q'], f['a']] for f in faq], ensure_ascii=False).replace('</', '<\\/')
+    s = re.sub(r'var FAQ_DEF=.*?;/\*FAQ-DEF\*/', lambda m: 'var FAQ_DEF=' + arr + ';/*FAQ-DEF*/', s, flags=re.S)
+    write('index.html', s)
 
 
 def main():
@@ -357,6 +436,10 @@ def main():
         path, text = fn()
         write(path.strip('/') + '/index.html', text)
         pages.append((path, text))
+    for path, text in guide_pages(data):
+        write(path.strip('/') + '/index.html', text)
+        pages.append((path, text))
+    inject_faq(faq)
     update_llms(data, faq)
     build_sitemap(pages)
     print('pages:', ', '.join(p for p, _ in pages))
