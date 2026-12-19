@@ -695,7 +695,7 @@ var HI={z070:2000,g001:2000,g002:2000,g003:2000,m93:1800,x01:1600,x01n:1600,x02:
 var WKO={zenith:['x01','x01n'],wicity:['x02','x02n'],unjeong:['x03','x03n']};
 function BIG(k){var u=CT.up&&CT.up[k];if(u)return /sz=w\d+/.test(u)?u.replace(/sz=w\d+/,'sz=w3200'):u;return HI[k]?'img/hi/'+k+'.jpg':IMG(k);}
 /* 메인(About) 페이지 사진: 관리자에서 바꾼 값(CT.home)이 있으면 그것, 없으면 처음 사진 */
-var HOMEDEF={ba:[['hbwcb','hbwca','위시티 주방']],light:[['z012','z013','위브더제니스 거실','zenith'],['c008','c009','청원레이크빌 거실','cheongwon']]};
+var HOMEDEF={ba:[['hbwcb','hbwca','위시티 주방']],light:[['z012','z013','위브더제니스 거실','zenith'],['c008','c009','청원레이크빌 거실','cheongwon'],['w189','w191','위시티 2단지 거실','wicity']]};
 var WK_MAX=9;   /* 메인 Works 칸 최대 사진 수 */
 function full2(p){return p&&p[0]&&p[1];}
 function any2(p){return p&&(p[0]||p[1]);}
