@@ -123,7 +123,7 @@ footer p{margin:2px 0}
 """
 
 
-def page(title, desc, path, body, ld, image='/img/og.jpg'):
+def page(title, desc, path, body, ld, image='/img/og-logo.jpg'):
     url = SITE + path
     img = image if image.startswith('http') else SITE + image
     return f"""<!doctype html>
