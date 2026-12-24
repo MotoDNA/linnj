@@ -424,6 +424,45 @@ def inject_faq(faq):
     write('index.html', s)
 
 
+def build_rss(pages):
+    """rss.xml — 네이버 서치어드바이저 RSS 제출용. 시공 사례·질문별 안내·FAQ 페이지를 담는다."""
+    import html as _h
+    from email.utils import format_datetime
+    from datetime import datetime, timezone, timedelta
+    with open(os.path.join(ROOT, 'scripts', 'lastmod.json'), encoding='utf-8') as f:
+        lm = json.load(f)
+    kst = timezone(timedelta(hours=9))
+    def pub(path):
+        d = (lm.get(path) or {}).get('date', TODAY)
+        return format_datetime(datetime.strptime(d, '%Y-%m-%d').replace(hour=9, tzinfo=kst))
+    def pick(rx, text):
+        m = re.search(rx, text, flags=re.S)
+        return _h.unescape(m.group(1)).strip() if m else ''
+    items = []
+    for path, text in sorted(pages, key=lambda x: (lm.get(x[0]) or {}).get('date', ''), reverse=True):
+        title = pick(r'<title>(.*?)</title>', text)
+        desc = pick(r'<meta name="description" content="([^"]*)"', text)
+        img = pick(r'<meta property="og:image" content="([^"]*)"', text)
+        if not title:
+            continue
+        enc = f'\n      <enclosure url="{esc(img)}" type="image/jpeg" length="0"/>' if img else ''
+        items.append(f"""    <item>
+      <title>{esc(title)}</title>
+      <link>{SITE}{path}</link>
+      <guid isPermaLink="true">{SITE}{path}</guid>
+      <description>{esc(desc)}</description>
+      <pubDate>{pub(path)}</pubDate>{enc}
+    </item>""")
+    write('rss.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n'
+          '    <title>린앤제이 인테리어 스튜디오 (Linn &amp; J)</title>\n'
+          f'    <link>{SITE}/</link>\n'
+          f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n'
+          '    <description>일산·파주 아파트 리모델링 인테리어 — 린앤제이(린하우징앤제이) 시공 사례와 안내</description>\n'
+          '    <language>ko</language>\n'
+          f'    <lastBuildDate>{pub("/")}</lastBuildDate>\n'
+          + '\n'.join(items) + '\n  </channel>\n</rss>\n')
+
+
 def main():
     data = load_data()
     faq = json.loads(read('data/faq.json'))
@@ -442,6 +481,7 @@ def main():
     inject_faq(faq)
     update_llms(data, faq)
     build_sitemap(pages)
+    build_rss(pages)
     print('pages:', ', '.join(p for p, _ in pages))
 
 
