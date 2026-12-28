@@ -1489,7 +1489,7 @@ function baDemo(el,set){
   function stop(){cancelAnimationFrame(raf);clearTimeout(tm);raf=tm=0;}
   function later(ms){clearTimeout(tm);tm=setTimeout(go,ms);}
   function go(){stop();if(!el.isConnected||!seen||hold)return;
-    el.classList.remove('ask');t0=0;K=[[0,parseFloat(el.querySelector('.bar').style.left)||0],[1300,86],[3000,14],[4200,50]];raf=requestAnimationFrame(step);}
+    el.classList.remove('ask');t0=0;K=[[0,parseFloat(el.querySelector('.bar').style.left)||0],[1300,68],[3000,32],[4200,50]];raf=requestAnimationFrame(step);}
   function step(now){
     if(!el.isConnected){stop();return;}
     if(!t0)t0=now;var t=now-t0;
