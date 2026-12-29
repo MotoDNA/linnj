@@ -756,7 +756,7 @@ function offImg(k){return (CT.up&&CT.up[k])||(LO[k]?'img/'+k+'o.jpg':IMG(k));}
 function light(pair,ratio,alt,zoned,kind){
   var dr=kind==='door',L0=dr?'문 열어 두기':'전체 조명 켜기',L1=dr?'문 닫기':'전체 조명 끄기';
   var z=zoned&&ZN[pair[0]];
-  return '<div class="lt'+(z?' lz':'')+' '+(ratio||'r32')+'"'+(z?' data-zn="'+z.join(',')+'"':'')+'><img src="'+offImg(pair[0])+'"'+(!LO[pair[0]]&&(z||HI[pair[0]])?SS(pair[0]):'')+' alt="'+(alt||'공간')+' — 마우스를 올리거나 사진을 누르면 '+(dr?'문이 열립니다':(z?'그 구역의 ':'')+'조명이 켜집니다')+'" loading="lazy"><img class="on-img" src="'+IMG(pair[1])+'"'+((z||HI[pair[1]])?SS(pair[1]):'')+' alt="" loading="lazy"><button type="button" class="bulb" aria-pressed="false" aria-label="'+L0+'" data-l0="'+L0+'" data-l1="'+L1+'"><i>'+(dr?DOOR:BULB)+'</i></button></div>';
+  return '<div class="lt'+(z?' lz':'')+' '+(ratio||'r32')+'"'+(z?' data-zn="'+z.join(',')+'"':'')+'><img src="'+offImg(pair[0])+'"'+(!LO[pair[0]]&&(z||HI[pair[0]])?SS(pair[0]):'')+' alt="'+(alt||'공간')+' — 마우스를 올리거나 사진을 누르면 '+(dr?'문이 열립니다':(z?'그 구역의 ':'')+'조명이 켜집니다')+'" loading="lazy"><img class="on-img" src="'+IMG(pair[1])+'"'+((z||HI[pair[1]])?SS(pair[1]):'')+' alt="'+(alt||'공간')+' — 조명을 켠 모습" loading="lazy"><button type="button" class="bulb" aria-pressed="false" aria-label="'+L0+'" data-l0="'+L0+'" data-l1="'+L1+'"><i>'+(dr?DOOR:BULB)+'</i></button></div>';
 }
 function ba(t,ratio){
   return '<div class="ba '+(ratio||'r32')+'"><img src="'+IMG(t[1])+'" alt="'+t[2]+' 공사 후" loading="lazy"><div class="bw" style="clip-path:inset(0 50% 0 0)"><img src="'+IMG(t[0])+'" alt="'+t[2]+' 공사 전" loading="lazy"></div><span class="lb" style="left:14px">BEFORE</span><span class="lb" style="right:14px">AFTER</span><div class="bar" style="left:50%"></div><div class="knob" style="left:50%">'+ARROWS+'</div><input type="range" min="0" max="100" value="50" aria-label="'+t[2]+' 공사 전후 비교, 좌우로 조절"></div>';
@@ -776,7 +776,7 @@ function openLB(ix,lit){
   var t=lbItem(ix);if(!t||LBX)return;
   var p=t.to?P[t.to]:{id:'',name:'Works'},rw=t.k,pair=(typeof rw==='string')?[rw]:rw,two=pair.length>1;
   var o=document.createElement('div');o.className='lbx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',p.name+' 사진 크게 보기');
-  o.innerHTML='<div class="lbx-in"><div class="lbx-ph'+(lit&&two?' lit':'')+'"><img src="'+(two&&LO[pair[0]]?offImg(pair[0]):BIG(pair[0]))+'" alt="'+p.name+'">'+(two?'<img class="on" src="'+BIG(pair[1])+'" alt="">':'')+
+  o.innerHTML='<div class="lbx-in"><div class="lbx-ph'+(lit&&two?' lit':'')+'"><img src="'+(two&&LO[pair[0]]?offImg(pair[0]):BIG(pair[0]))+'" alt="'+p.name+'">'+(two?'<img class="on" src="'+BIG(pair[1])+'" alt="'+p.name+' 조명을 켠 모습">':'')+
     (two?'<button type="button" class="lbx-bulb" aria-pressed="'+(lit?'true':'false')+'" aria-label="전체 조명 켜기/끄기">'+BULB+'</button>':'')+'</div>'+
     (p.id?'<div class="lbx-bar"><a class="lbx-go" href="#'+BV+'-'+p.id+'" aria-label="'+p.name+' 상세 페이지로">Detail →</a></div>':'')+'</div><button type="button" class="lbx-x" aria-label="닫기">×</button>';
   document.body.appendChild(o);LBX={el:o,go:null};
@@ -810,7 +810,7 @@ function ytList(k){var c=CT.ytv&&CT.ytv[k],base=(c&&c.length)?c:(k==='s'?YT_SHOR
   return mergeList(f.map(function(x){return old[x.id]||x;}),base);}
 function ytCard(x,sh,big){var th=sh?'https://i.ytimg.com/vi/'+x.id+'/oardefault.jpg':'https://i.ytimg.com/vi/'+x.id+'/hq720.jpg';
   return '<div class="ytc'+(big?' big':'')+'"><button type="button" class="th" data-ytin="'+x.id+'"'+(sh?' data-sh="1"':'')+' aria-label="'+esc(x.t)+' 영상 재생">'+
-    '<img src="'+th+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg\'"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>'+(x.len?'<span class="len">'+x.len+'</span>':'')+'</button>'+
+    '<img src="'+th+'" alt="'+esc(x.t)+' 영상 썸네일" loading="lazy" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+x.id+'/hqdefault.jpg\'"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>'+(x.len?'<span class="len">'+x.len+'</span>':'')+'</button>'+
     '<span class="tt">'+esc(x.t)+'</span></div>';}
 /* 유튜브 페이지: 누른 썸네일 자리에서 같은 크기로 바로 재생. 다른 영상을 누르면 앞 영상은 썸네일로 돌아감 */
 var YTIN=null;
@@ -851,7 +851,7 @@ function blogPage(){var L=blogList(),N=9;
   var h='<section class="wrap" style="padding-top:72px" id="blgp"><div class="ythead"><div><h1 style="margin:0;font-size:clamp(36px,5vw,60px);font-weight:300">Blog</h1><p class="muted" style="margin:14px 0 0;line-height:1.9">현장 이야기와 시공 기록을 블로그에 남기고 있습니다. 새 글은 자동으로 이곳에 올라옵니다.</p></div>'+
     (BLOG?'<a class="ytb" href="'+BLOG+'" target="_blank" rel="noopener">블로그 바로가기 ↗</a>':'')+'</div>';
   h+='<div class="blg">'+L.map(function(b,i){return '<a class="blc'+(i===0?' big':'')+(i>N?' more':'')+'" href="'+blogUrl(b)+'" target="_blank" rel="noopener">'+
-    '<span class="th">'+(b.img?'<img src="'+esc(b.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span>'+
+    '<span class="th">'+(b.img?'<img src="'+esc(b.img)+'" alt="'+esc(b.t||'린앤제이 블로그 글')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'</span>'+
     '<span class="bx">'+(b.c?'<span class="ct">'+esc(b.c)+'</span>':'')+'<span class="tt">'+esc(b.t)+'</span>'+(b.x?'<span class="ex">'+esc(b.x)+'</span>':'')+'<span class="dt">'+esc(b.d||'')+'</span></span></a>';}).join('')+'</div>';
   if(L.length>N+1)h+='<div class="ytmore"><button class="btn" type="button" id="blgMore">글 더 보기 ('+(L.length-N-1)+')</button></div>';
   return h+'</section>';}
@@ -1090,7 +1090,7 @@ function hasTx(k){var v=(CT.tx&&CT.tx[k]!=null&&CT.tx[k]!=='')?CT.tx[k]:TX[k].d;
 var BH=['b01','b03','b04','b05','b06','b07','b08','b09','b10','b11','b12','b13','b14','b15','b16','b17','b18'],BHQ=[];
 function bhSrc(k){return 'src="img/bh/'+k+'-m.jpg" srcset="img/bh/'+k+'-m.jpg 1280w, img/bh/'+k+'.jpg 2400w" sizes="100vw"';}
 function bhero(){BHQ=BH.slice();for(var i=BHQ.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=BHQ[i];BHQ[i]=BHQ[j];BHQ[j]=t;}
-  return '<div class="bh"><img class="on" alt="린앤제이 시공 사진" '+bhSrc(BHQ[0])+' fetchpriority="high"><img alt="" aria-hidden="true"></div>';}
+  return '<div class="bh"><img class="on" alt="린앤제이 시공 사진" '+bhSrc(BHQ[0])+' fetchpriority="high"><img alt="린앤제이 시공 사진" aria-hidden="true"></div>';}
 /* 시안 B 첫 화면: 조명 켜고 끄는 사진 17쌍 중 접속할 때마다 한 쌍을 골라 고정 */
 var BL=['014','022','024','028','030','043','050','070','086','096','100','104','114','118','122','126','134'],BLK=BL[Math.floor(Math.random()*BL.length)];
 var BZ={'014':[24,64],'022':[28,72],'024':[33,66],'028':[30,54],'030':[30,72],'043':[35,65],'050':[30,60],'070':[38,62],'086':[40,62],'096':[45,68],'100':[40,70],'104':[33,58],'114':[42,70],'118':[40,65],'122':[50,68],'126':[33,66],'134':[35,65]};

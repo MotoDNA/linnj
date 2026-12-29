@@ -446,14 +446,35 @@ def build_rss(pages):
         if not title:
             continue
         enc = f'\n      <enclosure url="{esc(img)}" type="image/jpeg" length="0"/>' if img else ''
+        body = ''
+        m = re.search(r'<main\b[^>]*>(.*?)</main>', text, flags=re.S)
+        if m:
+            seg = re.sub(r'<(script|style|nav|form|button|svg)\b.*?</\1>', '', m.group(1), flags=re.S)
+            imgs = []
+            for im in re.finditer(r'<img\b[^>]*>', seg):
+                src = re.search(r'src="([^"]+)"', im.group(0))
+                alt = re.search(r'alt="([^"]*)"', im.group(0))
+                if src and len(imgs) < 4:
+                    u = src.group(1)
+                    u = u if u.startswith('http') else SITE + '/' + u.lstrip('/')
+                    imgs.append(f'<p><img src="{u}" alt="{alt.group(1) if alt else ""}"></p>')
+            seg = re.sub(r'<img\b[^>]*>', '', seg)
+            keep = re.sub(r'<(?!/?(h[1-4]|p|ul|ol|li|table|tr|th|td|strong|b|a)\b)[^>]*>', '', seg)
+            keep = re.sub(r'\s+(class|style|id|data-[\w-]+|loading|decoding|width|height|sizes|srcset)="[^"]*"', '', keep)
+            keep = re.sub(r'href="/', f'href="{SITE}/', keep)
+            keep = re.sub(r'\n\s*\n+', '\n', keep).strip()
+            if len(keep) > 6000:
+                keep = keep[:6000].rsplit('<', 1)[0]
+            body = ''.join(imgs[:1]) + keep + ''.join(imgs[1:])
+        cont = f'\n      <content:encoded><![CDATA[{body.replace("]]>", "]]&gt;")}]]></content:encoded>' if body else ''
         items.append(f"""    <item>
       <title>{esc(title)}</title>
       <link>{SITE}{path}</link>
       <guid isPermaLink="true">{SITE}{path}</guid>
       <description>{esc(desc)}</description>
-      <pubDate>{pub(path)}</pubDate>{enc}
+      <pubDate>{pub(path)}</pubDate>{enc}{cont}
     </item>""")
-    write('rss.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n'
+    write('rss.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n  <channel>\n'
           '    <title>린앤제이 인테리어 스튜디오 (Linn &amp; J)</title>\n'
           f'    <link>{SITE}/</link>\n'
           f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n'
